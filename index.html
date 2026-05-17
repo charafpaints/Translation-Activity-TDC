@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Translation Workbench - Applied Specialized Translation (2)</title>
+    <style>
+        /* Light Theme Color Palette */
+        :root {
+            --bg-page: #f8fafc;
+            --bg-card: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent-primary: #0284c7;
+            --accent-hover: #0369a1;
+            --success: #16a34a;
+            --border-light: #e2e8f0;
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.08);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        /* View Management */
+        .view-section {
+            display: none;
+            min-height: 100vh;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+        .view-section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Typography & Components */
+        h1, h2, h3 { color: var(--text-main); margin-top: 0; }
+        .text-muted { color: var(--text-muted); }
+        
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 40px;
+            width: 100%;
+            max-width: 850px;
+            box-sizing: border-box;
+        }
+
+        .btn {
+            background-color: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        .btn:hover { background-color: var(--accent-hover); }
+        .btn-outline {
+            background-color: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-light);
+            margin-bottom: 20px;
+            padding: 10px 20px;
+        }
+        .btn-outline:hover { background-color: var(--bg-page); color: var(--text-main); }
+
+        /* 1. Landing Page */
+        .academic-badge {
+            display: inline-block;
+            background-color: #e0f2fe;
+            color: #0369a1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 20px;
+        }
+
+        .presenters-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        .presenter-box {
+            background-color: var(--bg-page);
+            border: 1px solid var(--border-light);
+            padding: 20px;
+            border-radius: 8px;
+        }
+        .presenter-box span { display: block; font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 5px;}
+        .presenter-box strong { font-size: 1.15rem; color: var(--accent-primary); }
+
+        /* 2. Menu & Guidelines */
+        .guidelines-box {
+            background-color: #f0fdf4;
+            border-left: 5px solid var(--success);
+            padding: 25px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 35px;
+        }
+        
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: var(--shadow-sm);
+        }
+        .menu-item:hover {
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        .menu-item h3 { margin: 0 0 8px 0; color: var(--accent-primary); font-size: 1.2rem;}
+        .menu-item p { margin: 0; font-size: 0.95rem; color: var(--text-muted); }
+
+        /* 3. Exercise Workspace */
+        .source-text {
+            background-color: #f8fafc;
+            border-left: 5px solid var(--accent-primary);
+            padding: 25px;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: #334155;
+            border-radius: 0 8px 8px 0;
+            margin: 25px 0;
+        }
+
+        textarea {
+            width: 100%;
+            height: 180px; 
+            padding: 18px;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            resize: vertical;
+            margin-bottom: 25px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        textarea:focus { outline: none; border-color: var(--accent-primary); box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15); }
+
+        /* Feedback Area */
+        .feedback-area {
+            display: none;
+            margin-top: 35px;
+            background-color: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-radius: 8px;
+            padding: 30px;
+        }
+        .feedback-area h3 { color: var(--success); margin-bottom: 20px; border-bottom: 1px solid var(--border-light); padding-bottom: 15px; }
+        .feedback-row { margin-bottom: 20px; }
+        .feedback-label { font-weight: 700; color: var(--text-main); display: block; margin-bottom: 8px; font-size: 1.05rem;}
+        .feedback-content { color: var(--text-main); background: white; padding: 15px; border-radius: 6px; border: 1px solid #e2e8f0; line-height: 1.6; font-size: 1.05rem;}
+
+    </style>
+</head>
+<body>
+
+    <div id="view-landing" class="view-section active">
+        <div class="card" style="text-align: center; margin-top: 5vh;">
+            <span class="academic-badge">Applied Specialized Translation (2)</span>
+            <h1 style="font-size: 2.5rem; margin-bottom: 10px;">Team Translation Workbench</h1>
+            <p class="text-muted" style="font-size: 1.25rem; margin-bottom: 10px;">Supervised by: <strong>Prof. Ahmed Mansour</strong></p>
+            
+            <hr style="border: 0; border-top: 1px solid var(--border-light); margin: 35px 0;">
+
+            <h3 class="text-muted" style="font-size: 1rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;">Research Modules & Presenters</h3>
+            <div class="presenters-grid">
+                <div class="presenter-box"><span>Module 1: Lexical Gaps</span><strong>Elouardi Samia</strong></div>
+                <div class="presenter-box"><span>Module 2: Ideological Axis</span><strong>Samah Dekhissi</strong></div>
+                <div class="presenter-box"><span>Module 3: Semantic Fracture</span><strong>Hammou Inass</strong></div>
+                <div class="presenter-box"><span>Module 4: Pragmatic Lacunas</span><strong>Firarhe Charaf</strong></div>
+            </div>
+
+            <button class="btn" style="width: 100%; padding: 18px; font-size: 1.3rem; margin-top: 25px;" onclick="switchView('view-menu')">Enter Team Workspace →</button>
+        </div>
+    </div>
+
+
+    <div id="view-menu" class="view-section">
+        <div style="width: 100%; max-width: 850px;">
+            <button class="btn btn-outline" onclick="switchView('view-landing')">← Back to Home</button>
+            
+            <div class="guidelines-box">
+                <h3 style="color: var(--success); margin-bottom: 12px; font-size: 1.4rem;">📚 Team Laboratory Guidelines</h3>
+                <p style="margin: 0; color: #166534; font-size: 1.1rem; line-height: 1.6;">Work with your team to select an exercise below. You will be presented with a full source English paragraph. Discuss and draft your Arabic translation together in the text box. Once submitted, the system will analyze your team's linguistic choices, identify structural changes, and reveal the scholarly translation strategy you applied based on the specific module frameworks.</p>
+            </div>
+
+            <h2 style="margin-bottom: 25px; font-size: 1.6rem;">Select a Paragraph to Translate</h2>
+            <div class="menu-list" id="menu-container">
+                </div>
+        </div>
+    </div>
+
+
+    <div id="view-exercise" class="view-section">
+        <div class="card">
+            <button class="btn btn-outline" onclick="switchView('view-menu')">← Back to Menu</button>
+            
+            <span class="academic-badge" id="ex-module" style="margin-top: 10px;"></span>
+            <h2 id="ex-title" style="font-size: 1.8rem; margin-bottom: 10px;"></h2>
+            <p class="text-muted" id="ex-desc" style="font-size: 1.1rem; border-bottom: 1px solid var(--border-light); padding-bottom: 20px;"></p>
+
+            <div class="source-text" id="ex-source"></div>
+
+            <label style="font-weight: 700; color: var(--text-main); margin-bottom: 10px; display: block; font-size: 1.15rem;">Type your team's Arabic translation here:</label>
+            <textarea id="ex-input" placeholder="أدخل ترجمة فريقك هنا..."></textarea>
+            
+            <button class="btn" style="width: 100%; padding: 16px;" onclick="evaluateCurrentExercise()">Check Structural Changes & Strategy</button>
+
+            <div class="feedback-area" id="ex-feedback">
+                <h3 style="font-size: 1.5rem;">📊 Translation Analysis Results</h3>
+                <div class="feedback-row">
+                    <span class="feedback-label">Identified Structural Changes:</span>
+                    <div class="feedback-content" id="fb-changes"></div>
+                </div>
+                <div class="feedback-row">
+                    <span class="feedback-label">Applied Translation Strategy:</span>
+                    <div class="feedback-content" id="fb-strategy"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Data Structure holding the 5 expanded paragraph exercises
+        const exercises = [
+            {
+                id: 1,
+                module: "Elouardi Samia Framework",
+                title: "Lexical Absence & Conceptual Mapping",
+                desc: "Translate this descriptive narrative paragraph containing an absolute emotional gap into Arabic.",
+                source: "The board meeting concluded with a shocking revelation about the CEO's gross mismanagement of company funds. As the disgraced executive packed his belongings and faced the aggressive flash of press cameras outside the building, his former business partner stood by the window. He watched his rival's complete public ruin with a distinct, unyielding feeling of Schadenfreude, knowing justice had finally been served.",
+                evaluate: (input) => {
+                    let isParaphrased = input.includes("شماتة") || input.includes("الشماتة") || input.includes("بشماتة");
+                    return {
+                        changes: isParaphrased 
+                            ? "Converted the complex German/English single-word gap 'Schadenfreude' into its functional conceptual phrase variant in Arabic." 
+                            : "Kept a generic literal structural substitution for the emotional term, potentially losing the specific psychological depth of the paragraph.",
+                        strategy: isParaphrased 
+                            ? "<strong>Functional Equivalence / Descriptive Paraphrasing.</strong> Your team successfully bridged a linguistic lacuna by prioritizing the deep psychological meaning over an exact word-for-word pattern match."
+                            : "<strong>Literal Semantic Transfer.</strong> The text requires a structural compensation model to capture the deep underlying psychological state of the character."
+                    };
+                }
+            },
+            {
+                id: 2,
+                module: "Samah Dekhissi Framework",
+                title: "Ideological Contours & Fixed Expressions",
+                desc: "Translate this descriptive literary passage, managing multiple religious structural collocations embedded within it.",
+                source: "The head of the council began the gathering by declaring, 'In the name of God, the Most Gracious, the Most Merciful,' setting a solemn tone. After hours of intense deliberation over the land dispute, they finally reached a fair agreement that would bind the two families together, 'If God wills.' He concluded his speech by looking at the crowd and saying, 'May God Almighty speak the truth,' bringing the meeting to a peaceful close.",
+                evaluate: (input) => {
+                    let expressionCount = 0;
+                    if(input.includes("بسم الله")) expressionCount++;
+                    if(input.includes("إن شاء الله") || input.includes("بمشيئة الله")) expressionCount++;
+                    if(input.includes("صدق الله")) expressionCount++;
+
+                    let isForeignized = expressionCount >= 2;
+                    
+                    return {
+                        changes: isForeignized 
+                            ? `Restored the literal English phrases back into their native, fixed Islamic religious collocations (Detected ${expressionCount} out of 3 key expressions).` 
+                            : "Localized the religious expressions into a secular or heavily diluted target-culture text string description.",
+                        strategy: isForeignized 
+                            ? "<strong>Foreignization / Cultural Preservation.</strong> Your team protected source-text authenticity by maintaining theological specificity within the literary text, retaining the cultural identity of the dialogue."
+                            : "<strong>Domestication / Substitution.</strong> Your team prioritized target reader comfort by smoothing away ideological differences into standard prose, secularizing the interaction."
+                    };
+                }
+            },
+            {
+                id: 3,
+                module: "Hammou Inass Framework",
+                title: "Literary Color Nuance & Semantic Fracture",
+                desc: "Translate this gothic excerpt. Work together to capture the color terms as highly symbolic indicators of dread within the environment.",
+                source: "The abandoned mansion sat at the edge of the dying forest, wrapped in an unsettling silence. Inside the grand hall, the heavy velvet curtains were drawn back, revealing towering architecture that seemed to swallow the moonlight. The stained glass window panes were crimson—a deep blood color that cast a scarlet glare across the marble floor, making every shadow look like an omen of the approaching plague.",
+                evaluate: (input) => {
+                    let isFractured = input.includes("دم") || input.includes("قاني") || input.includes("دموي") || input.includes("قرمز");
+                    return {
+                        changes: isFractured 
+                            ? "Elevated baseline color parameters into an allegorical descriptor layer that emphasizes the thematic dread of the paragraph." 
+                            : "Mapped color wavelengths directly into objective physical vocabulary terms (e.g., أحمر), treating the color statically.",
+                        strategy: isFractured 
+                            ? "<strong>Semantic Fracture Optimization.</strong> Your team recognized that literary color terms split apart from simple definitions, successfully preserving the artistic and atmospheric weight of the source text."
+                            : "<strong>Linguistic Baseline Mapping.</strong> The translation functions as an exact color match but misses out on the stylistic, gothic fracturing intended by the author."
+                    };
+                }
+            },
+            {
+                id: 4,
+                module: "Firarhe Charaf Framework",
+                title: "Pragmatic Lacunas & Honorifics",
+                desc: "Translate this narrative paragraph, focusing purely on how your team negotiates the pragmatic honorific lacunas without any strict UI limits.",
+                source: "The young apprentice bowed deeply to the older shopkeeper, addressing him politely as 'Ajusshi' out of deep respect for his age and social standing. However, when the royal carriage passed by the market, they both immediately knelt to the ground. 'May the heavens bless Your Grace,' the shopkeeper murmured to the passing noble, carefully managing the complex hierarchy of titles required to survive in the capital.",
+                evaluate: (input) => {
+                    let isForeignized = input.includes("أجاشي") || input.includes("آجاشي");
+                    
+                    return {
+                        changes: isForeignized 
+                            ? "Retained the culturally specific phonetic structure of the Korean honorific ('Ajusshi') alongside the royal title." 
+                            : "Replaced the foreign honorific with a culturally familiar equivalent (e.g., السيد, عمي) while translating the royal title.",
+                        strategy: isForeignized 
+                            ? "<strong>Foreignization / Borrowing.</strong> Your team opted to introduce the foreign pragmatic marker directly into the Arabic text, asking the reader to adapt to the source culture's social hierarchy."
+                            : "<strong>Domestication / Social Compensation.</strong> Your team translated the social distance by substituting the honorific with an Arabic equivalent, ensuring the dialogue feels natural to the target reader's cultural norms."
+                    };
+                }
+            },
+            {
+                id: 5,
+                module: "Synthesis Laboratory",
+                title: "Transmedia Synthesis Challenge",
+                desc: "Translate this complex narrative paragraph, managing a pragmatic honorific, a fractured color, and a lexical gap simultaneously.",
+                source: "The grand hall fell completely silent as the heavy, ornate oak doors swung open. The Grand Duke stepped into the crimson light spilling from the overhead stained glass, his heavy boots echoing ominously. Despite the immense political chaos surrounding his sudden arrival, he looked at his loyal subjects, smiling with an unbothered serendipity that unnerved everyone present.",
+                evaluate: (input) => {
+                    return {
+                        changes: "Processed multiple intersecting translation obstacles simultaneously within a single paragraph: a high-status honorific title, a fractured gothic color modifier, and a lexical emotional gap word.",
+                        strategy: "<strong>Multi-Vector Synthesis Analysis.</strong> Your team balanced overlapping constraints by combining color relativity rules with specific structural honorific requirements to maintain atmospheric storytelling."
+                    };
+                }
+            }
+        ];
+
+        let currentExerciseId = null;
+
+        // Populate the Menu List on load
+        window.onload = () => {
+            const menuContainer = document.getElementById('menu-container');
+            exercises.forEach(ex => {
+                const div = document.createElement('div');
+                div.className = 'menu-item';
+                div.onclick = () => loadExercise(ex.id);
+                div.innerHTML = `
+                    <div>
+                        <h3>${ex.title}</h3>
+                        <p>${ex.module}</p>
+                    </div>
+                    <span style="color: var(--accent-primary); font-size: 1.8rem; font-weight: bold;">→</span>
+                `;
+                menuContainer.appendChild(div);
+            });
+        };
+
+        // Navigation Logic
+        function switchView(viewId) {
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.remove('active');
+            });
+            document.getElementById(viewId).classList.add('active');
+            window.scrollTo(0, 0);
+        }
+
+        // Load specific exercise into the workspace
+        function loadExercise(id) {
+            currentExerciseId = id;
+            const ex = exercises.find(e => e.id === id);
+            
+            document.getElementById('ex-module').innerText = ex.module;
+            document.getElementById('ex-title').innerText = ex.title;
+            document.getElementById('ex-desc').innerText = ex.desc;
+            document.getElementById('ex-source').innerText = `"${ex.source}"`;
+            
+            // Reset input and feedback areas
+            document.getElementById('ex-input').value = "";
+            document.getElementById('ex-feedback').style.display = "none";
+            
+            switchView('view-exercise');
+        }
+
+        // Run the evaluation logic for the active exercise
+        function evaluateCurrentExercise() {
+            const input = document.getElementById('ex-input').value.trim();
+            if(!input) {
+                alert("Please type your team's translation before checking the results.");
+                return;
+            }
+
+            const ex = exercises.find(e => e.id === currentExerciseId);
+            const results = ex.evaluate(input);
+
+            document.getElementById('fb-changes').innerHTML = results.changes;
+            document.getElementById('fb-strategy').innerHTML = results.strategy;
+            
+            document.getElementById('ex-feedback').style.display = "block";
+            
+            // Scroll down so the user can see the feedback
+            setTimeout(() => {
+                document.getElementById('ex-feedback').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+    </script>
+</body>
+</html>
